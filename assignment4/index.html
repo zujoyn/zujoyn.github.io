@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>被制造的恐惧 · 华城连环杀人案中的媒体角色与舆论建构</title>
+<style>
+:root{
+  --ink:#0A0A0A;
+  --paper:#F4F1EC;
+  --blood:#D8121F;
+  --blood-deep:#9C0010;
+  --ash:#6E6E6E;
+  --dim:#3A3A3A;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:var(--sans);color:var(--paper);-webkit-font-smoothing:antialiased}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#060606}
+#stage{
+  position:relative;width:1280px;height:720px;flex:0 0 auto;
+  background:var(--ink);overflow:hidden;transform-origin:center center;
+  box-shadow:0 30px 100px rgba(0,0,0,.9);
+}
+
+/* ---------- 白块：白底页铺满，银幕页收缩 ---------- */
+#white{
+  position:absolute;z-index:1;left:0;top:0;width:1280px;height:720px;
+  background:var(--paper);opacity:0;
+  transition:left 1.05s cubic-bezier(.72,0,.2,1),
+             top 1.05s cubic-bezier(.72,0,.2,1),
+             width 1.05s cubic-bezier(.72,0,.2,1),
+             height 1.05s cubic-bezier(.72,0,.2,1),
+             opacity .4s ease;
+}
+
+/* ---------- 屏幕：平滑（Morph）转场 ---------- */
+.screen{
+  position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;
+  transform:none;filter:blur(9px) saturate(.85);
+  will-change:opacity,transform,filter;
+}
+.screen.active{
+  z-index:3;opacity:1;pointer-events:auto;transform:none;filter:blur(0) saturate(1);
+  transition:opacity .85s ease .16s,
+             transform 1.1s cubic-bezier(.62,0,.2,1) .04s,
+             filter .9s ease .12s;
+}
+.screen.is-in{
+  opacity:0;
+  transform:scale(.976) translateY(calc(var(--dir,1) * 20px));
+  filter:blur(9px) saturate(.82);
+}
+.screen.is-out{
+  opacity:0;pointer-events:none;
+  transform:scale(1.045) translateY(calc(var(--dir,1) * -12px));
+  filter:blur(10px) saturate(.7) brightness(.84);
+  transition:opacity .7s ease,
+             transform 1.1s cubic-bezier(.6,0,.2,1),
+             filter .9s ease;
+}
+
+/* ---------- 转场氛围：暗角呼吸 / 红色扫描线 / 颗粒抖动 ---------- */
+#veil{
+  position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(115% 88% at 50% 46%,
+    rgba(0,0,0,0) 38%, rgba(0,0,0,.42) 78%, rgba(0,0,0,.72) 100%);
+}
+#stage.is-morphing #veil{animation:veilBreath 1.05s cubic-bezier(.45,0,.2,1)}
+@keyframes veilBreath{
+  0%{opacity:0}34%{opacity:.9}62%{opacity:.55}100%{opacity:0}
+}
+#scan{
+  position:absolute;left:0;top:0;width:1280px;height:2px;z-index:4;
+  pointer-events:none;opacity:0;filter:blur(.6px);
+  background:linear-gradient(90deg,
+    rgba(216,18,31,0), rgba(216,18,31,.55) 22%, rgba(216,18,31,.85) 50%,
+    rgba(216,18,31,.55) 78%, rgba(216,18,31,0));
+}
+#stage.is-morphing #scan{animation:scanSweep 1.05s cubic-bezier(.45,0,.2,1)}
+@keyframes scanSweep{
+  0%{opacity:0;transform:translateY(90px)}
+  12%{opacity:.75}
+  70%{opacity:.35}
+  100%{opacity:0;transform:translateY(700px)}
+}
+#stage.is-morphing #grain{animation:grainFlick 1.05s steps(4,end)}
+@keyframes grainFlick{
+  0%{opacity:.045}25%{opacity:.085}50%{opacity:.05}75%{opacity:.075}100%{opacity:.045}
+}
+
+/* ---------- 片头：红黑双色平板插画 ---------- */
+#intro{
+  position:absolute;inset:0;z-index:9;overflow:hidden;background:#0B0B0C;
+  pointer-events:auto;transition:opacity .45s ease;
+}
+#intro.is-gone{opacity:0;pointer-events:none}
+
+#intro .intro-panel{position:absolute;top:0;bottom:0;width:50%;will-change:transform}
+#intro .intro-panel.left{left:0;background:#0B0B0C;transform:translateY(101%)}
+#intro .intro-panel.right{right:0;background:var(--blood);transform:translateY(-101%)}
+#intro.run .intro-panel.left{animation:introPanelUp .75s cubic-bezier(.72,0,.2,1) .1s forwards}
+#intro.run .intro-panel.right{animation:introPanelDown .75s cubic-bezier(.72,0,.2,1) .18s forwards}
+@keyframes introPanelUp{to{transform:translateY(0)}}
+@keyframes introPanelDown{to{transform:translateY(0)}}
+
+#intro .intro-macro{
+  position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) scale(1.55);
+  font-family:var(--serif);font-size:760px;line-height:1;color:#F4F1EC;opacity:0;
+  transition:opacity .9s ease .5s, transform 2.4s cubic-bezier(.2,.7,.2,1) .5s;
+}
+#intro.run .intro-macro{opacity:.055;transform:translate(-50%,-50%) scale(1)}
+
+#intro .intro-split{
+  position:absolute;left:50%;top:0;width:2px;height:0;margin-left:-1px;
+  background:rgba(244,241,236,.55);
+  transition:height .9s cubic-bezier(.6,0,.2,1) .45s;
+}
+#intro.run .intro-split{height:720px}
+
+#intro .intro-art{position:absolute;left:0;top:0;width:1280px;height:720px}
+#intro #iKey{
+  transform-origin:640px 206px;transform:scale(.55);opacity:0;
+  transition:opacity .45s ease .95s, transform .55s cubic-bezier(.2,.8,.2,1) .95s;
+}
+#intro.run #iKey{opacity:1;transform:scale(1)}
+#intro.run #iKey.out{
+  opacity:0;transform:scale(1.4) rotate(10deg);
+  transition:opacity .35s ease, transform .45s cubic-bezier(.4,0,.6,1);
+}
+#intro #iGlass{transform-origin:640px 202px;opacity:0;transform:scale(.8)}
+#intro.run #iGlass.in{
+  opacity:1;transform:scale(1);
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+}
+
+#intro .intro-title{
+  position:absolute;left:0;right:0;top:292px;text-align:center;
+  font-family:var(--serif);font-size:74px;letter-spacing:.14em;color:#F4F1EC;
+  text-shadow:4px 4px 0 rgba(0,0,0,.28);opacity:0;
+  transition:opacity .45s ease .35s;
+}
+#intro.run .intro-title{opacity:1}
+#intro .intro-title .ch{
+  display:inline-block;min-width:.92em;opacity:.5;transform:translateY(4px) scale(.96);
+  transition:opacity .3s ease, transform .45s cubic-bezier(.2,.8,.2,1), color .3s ease;
+}
+#intro .intro-title .ch.on{opacity:1;transform:none;color:#fff}
+
+#intro .intro-sub{
+  position:absolute;left:0;right:0;top:392px;text-align:center;
+  font-size:16px;letter-spacing:.16em;color:rgba(244,241,236,.78);
+  opacity:0;transform:translateY(9px);
+  transition:opacity .7s ease 1.5s, transform .7s ease 1.5s;
+}
+#intro.run .intro-sub{opacity:1;transform:none}
+
+#intro .intro-meta{
+  position:absolute;left:0;right:0;bottom:56px;text-align:center;
+  font-size:10.5px;letter-spacing:.26em;color:rgba(244,241,236,.42);
+  opacity:0;transition:opacity .8s ease 1.95s;
+}
+#intro.run .intro-meta{opacity:1}
+
+#intro .intro-fall{
+  position:absolute;left:50%;top:-90px;width:12px;height:52px;margin-left:-6px;
+  background:#F4F1EC;border-radius:6px 6px 3px 3px;opacity:0;transform:rotate(8deg);
+}
+#intro .intro-fall::before{
+  content:"";position:absolute;left:50%;top:-17px;width:16px;height:16px;margin-left:-8px;
+  border-radius:50%;background:#F4F1EC;
+}
+#intro.run .intro-fall{animation:introFall 1s cubic-bezier(.5,0,.85,.45) 2.55s forwards}
+@keyframes introFall{
+  0%{opacity:0;top:-90px}
+  12%{opacity:.92}
+  86%{opacity:.92}
+  100%{opacity:0;top:664px}
+}
+
+#intro .intro-wipe{
+  position:absolute;left:0;right:0;top:-100%;height:100%;background:var(--paper);opacity:0;
+}
+#intro.run .intro-wipe{animation:introWipe .52s cubic-bezier(.7,0,.2,1) 3.32s forwards}
+@keyframes introWipe{
+  0%{opacity:0;top:-100%}
+  18%{opacity:1}
+  100%{opacity:1;top:0}
+}
+
+/* 标题“切一刀”：上下两半错位后复原，配合一道光刃 */
+#intro .intro-cutwrap{position:absolute;left:0;right:0;top:292px;pointer-events:none}
+#intro .intro-cutwrap .half{position:absolute;left:0;right:0;top:0;will-change:transform}
+#intro .intro-cutwrap .top{clip-path:inset(0 0 50.5% 0)}
+#intro .intro-cutwrap .bottom{clip-path:inset(49.5% 0 0 0)}
+#intro .intro-cutwrap .intro-title{
+  position:static;top:auto;opacity:1;transition:none;
+}
+#intro .intro-cutline{
+  position:absolute;left:0;top:332px;width:0;height:1.5px;z-index:2;
+  background:rgba(250,247,242,.9);
+  box-shadow:0 0 10px rgba(216,18,31,.75), 0 0 2px rgba(255,255,255,.9);
+  transition:width .22s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+}
+
+@media (prefers-reduced-motion: reduce){
+  #intro{display:none}
+}
+
+/* ---------- 平滑转场：跨页构件的飞行副本 ---------- */
+.morph-ghost{
+  position:absolute;z-index:6;pointer-events:none;margin:0;
+  transform-origin:0 0;will-change:transform,opacity;
+}
+
+#dot.is-pulse{animation:dotPulse .9s cubic-bezier(.4,0,.2,1)}
+@keyframes dotPulse{
+  0%{box-shadow:0 0 0 0 rgba(216,18,31,.5)}
+  60%{box-shadow:0 0 0 20px rgba(216,18,31,0)}
+  100%{box-shadow:0 0 0 0 rgba(216,18,31,0)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .screen,.screen.active,.screen.is-out{
+    transition-duration:.01s!important;transform:none!important;filter:none!important;
+  }
+  #stage.is-morphing #veil,
+  #stage.is-morphing #scan,
+  #stage.is-morphing #grain,
+  #dot.is-pulse{animation:none!important}
+}
+
+/* ---------- 第 4 页：红黑对分 ---------- */
+.split-red{
+  position:absolute;left:640px;top:0;width:640px;height:720px;
+  background:radial-gradient(120% 90% at 72% 28%, #E4151F 0%, #C80012 52%, #8C000C 100%);
+}
+.split-line{
+  position:absolute;left:640px;top:0;width:1px;height:720px;
+  background:rgba(244,241,236,.18);
+}
+
+/* ---------- 红点 ---------- */
+#dot{
+  position:absolute;z-index:4;left:0;top:0;width:16px;height:16px;
+  border-radius:50%;background:var(--blood);opacity:0;
+  transition:transform 1.15s cubic-bezier(.7,0,.2,1),
+             width .55s cubic-bezier(.7,0,.2,1),
+             height .55s cubic-bezier(.7,0,.2,1),
+             opacity .45s ease;
+}
+
+/* ---------- 边框 ---------- */
+#frame{
+  position:absolute;z-index:3;left:22px;top:22px;right:22px;bottom:22px;
+  border:1px solid rgba(244,241,236,.09);pointer-events:none;
+  transition:border-color .5s ease;
+}
+#frame.on-paper{border-color:rgba(10,10,10,.10)}
+
+/* ---------- 颗粒 ---------- */
+#grain{
+  position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- 文字系统 ---------- */
+.tag{position:absolute;font-size:11px;letter-spacing:.34em;color:var(--blood);font-weight:500}
+.doc{position:absolute;font-size:10px;letter-spacing:.24em;color:#575652}
+.screen.on-paper .doc{color:#9A968C}
+.h2{position:absolute;font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.28;letter-spacing:.02em;color:var(--paper)}
+.screen.on-paper .h2{color:var(--ink)}
+.p{position:absolute;font-size:15px;line-height:1.95;color:#C9C4B9;font-weight:300}
+.screen.on-paper .p{color:#3F3D39}
+.rule{position:absolute;height:1px;background:rgba(244,241,236,.14)}
+.screen.on-paper .rule{background:rgba(10,10,10,.13)}
+.num{font-family:var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}
+
+/* ---------- 静态预览模式（?p=N） ---------- */
+body.static *{transition:none!important;animation:none!important}
+body.static .screen{opacity:0;transform:none}
+body.static .screen.active{opacity:1}
+
+/* ---------- 导航 ---------- */
+#nav{
+  position:fixed;right:24px;bottom:20px;z-index:30;
+  display:flex;align-items:center;gap:14px;
+  font-size:10px;letter-spacing:.22em;color:#7C7A74;
+  opacity:.22;transition:opacity .35s ease;
+}
+#viewport:hover #nav{opacity:1}
+#nav button{
+  width:26px;height:26px;border:1px solid rgba(244,241,236,.22);background:none;
+  color:#A8A49C;font-size:11px;line-height:1;cursor:pointer;
+  transition:border-color .25s ease,color .25s ease;
+}
+#nav button:hover{border-color:var(--blood);color:var(--blood)}
+#bars{position:fixed;left:0;right:0;bottom:0;height:2px;z-index:30;display:flex;gap:2px;padding:0 2px}
+#bars i{flex:1;background:rgba(244,241,236,.10);transition:background .4s ease}
+#bars i.on{background:rgba(216,18,31,.9)}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+<div id="stage">
+
+  <div id="white"></div>
+  <div id="veil"></div>
+  <div id="scan"></div>
+
+  <!-- ================= 片头：红黑平板插画（致敬《喜鹊谋杀案》片头） ================= -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-panel left"></div>
+    <div class="intro-panel right"></div>
+    <div class="intro-macro">罪</div>
+    <div class="intro-split"></div>
+
+    <svg class="intro-art" viewBox="0 0 1280 720" preserveAspectRatio="none">
+      <g id="iKey">
+        <circle cx="640" cy="206" r="46" fill="none" stroke="#F4F1EC" stroke-width="7"/>
+        <circle cx="640" cy="206" r="30" fill="#F4F1EC"/>
+        <text x="640" y="218" text-anchor="middle" font-size="27"
+              font-family="Songti SC,serif" fill="#0B0B0C">罪</text>
+      </g>
+      <g id="iGlass">
+        <circle cx="640" cy="202" r="40" fill="none" stroke="#F4F1EC" stroke-width="8"/>
+        <line x1="670" y1="232" x2="704" y2="266" stroke="#F4F1EC" stroke-width="10"/>
+      </g>
+    </svg>
+
+    <div class="intro-title" id="introTitle" data-text="被制造的恐惧"></div>
+    <div class="intro-sub">华城连环杀人案中的媒体角色与舆论建构</div>
+    <div class="intro-meta">MAGPIE · MEDIA · MURDER　/　FILE NO. HWC-1986</div>
+
+    <div class="intro-fall"></div>
+    <div class="intro-wipe"></div>
+  </div>
+
+  <!-- ================= 01 封面 ================= -->
+  <section class="screen" data-page="1">
+    <svg width="1280" height="720" style="position:absolute;left:0;top:0">
+      <g id="rain1"></g>
+      <line x1="0" y1="612" x2="1280" y2="612" stroke="#F4F1EC" stroke-opacity="0.14" stroke-width="1"/>
+      <g id="rice1"></g>
+      <g fill="none" stroke="#F4F1EC" stroke-linecap="square">
+        <path d="M1220 720 L 1212 452" stroke-opacity="0.17" stroke-width="7"/>
+        <path d="M1214 500 L 1162 452 L 1122 442" stroke-opacity="0.15" stroke-width="5"/>
+        <path d="M1216 468 L 1262 420 L 1284 410" stroke-opacity="0.15" stroke-width="4.5"/>
+        <path d="M1212 568 L 1166 544" stroke-opacity="0.13" stroke-width="3.5"/>
+        <path d="M1262 420 L 1274 390" stroke-opacity="0.13" stroke-width="2.5"/>
+        <path d="M1162 452 L 1150 422" stroke-opacity="0.13" stroke-width="2.5"/>
+      </g>
+    </svg>
+
+    <div class="doc" style="left:90px;top:66px">FILE NO. HWC-1986</div>
+    <div class="doc" style="right:90px;top:66px;text-align:right">01 / 09</div>
+
+    <h1 class="h2" style="left:84px;top:178px;font-size:96px;letter-spacing:.05em">被制造的恐惧</h1>
+    <div style="position:absolute;left:90px;top:326px;font-size:22px;letter-spacing:.05em;color:#DCD7CC;font-weight:300">华城连环杀人案中的媒体角色与舆论建构</div>
+    <div style="position:absolute;left:92px;top:382px;font-size:11px;letter-spacing:.28em;color:var(--ash)">MEDIA, PANIC AND A WRONG MAN</div>
+
+    <div class="rule" style="left:90px;top:444px;width:64px"></div>
+    <div style="position:absolute;left:90px;top:470px;font-size:12px;letter-spacing:.14em;color:#8E8B84">1986.9.15 — 2019.9.18　十名女性，三十三年</div>
+    <div style="position:absolute;left:90px;top:648px;font-size:10px;letter-spacing:.16em;color:#6E6C68">新闻传播学 · 姓名 · 2026.11</div>
+    <div style="position:absolute;right:90px;top:648px;font-size:10px;letter-spacing:.2em;color:#53524F">点击右侧 · 或按 → 翻页</div>
+  </section>
+
+  <!-- ================= 02 目录 ================= -->
+  <section class="screen on-paper" data-page="2">
+    <div class="tag" style="left:88px;top:56px">目录 / CONTENTS</div>
+    <div class="doc" style="right:90px;top:58px;text-align:right">02 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:88px;font-size:34px">十起案件，一个替罪的人，一条被改写的法律</h2>
+    <div class="p" style="left:88px;top:150px;width:960px;font-size:13.5px;line-height:1.9">1986 年 9 月到 1991 年 4 月，京畿道华城一带十名女性遭到袭击，九人死亡。案子到 2019 年才锁定嫌疑人，而追诉时效在 2006 年就已经走完。<br>在这三十三年里，媒体做了什么、漏掉了什么，是这份作业要回答的问题。</div>
+
+    <div style="position:absolute;left:88px;top:220px;width:1104px">
+      <div style="position:relative;height:80px;border-bottom:1px solid rgba(10,10,10,.10)">
+        <div style="position:absolute;left:0;top:2px;font-family:var(--serif);font-size:25px;color:var(--blood)">Ⅰ</div>
+        <div style="position:absolute;left:50px;top:-2px;font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:.08em">案件</div>
+        <div style="position:absolute;left:52px;top:38px;font-size:10px;letter-spacing:.22em;color:var(--ash)">THE CASE</div>
+        <div style="position:absolute;left:230px;top:16px;width:760px;font-size:13.5px;color:#454340;font-weight:300">1986 — 1991，十名女性，205 万人次警力，零次定罪</div>
+        <div style="position:absolute;right:0;top:18px;font-size:10px;letter-spacing:.2em;color:#9A968C">03</div>
+      </div>
+
+      <div style="position:relative;height:80px;border-bottom:1px solid rgba(10,10,10,.10)">
+        <div style="position:absolute;left:0;top:2px;font-family:var(--serif);font-size:25px;color:var(--blood)">Ⅱ</div>
+        <div style="position:absolute;left:50px;top:-2px;font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:.08em">恐慌</div>
+        <div style="position:absolute;left:52px;top:38px;font-size:10px;letter-spacing:.22em;color:var(--ash)">THE PANIC</div>
+        <div style="position:absolute;left:230px;top:16px;width:760px;font-size:13.5px;color:#454340;font-weight:300">媒体把「雨天、红衣」写成一条规律，全城按这条规律生活了五年</div>
+        <div style="position:absolute;right:0;top:18px;font-size:10px;letter-spacing:.2em;color:#9A968C">04 — 05</div>
+      </div>
+
+      <div style="position:relative;height:80px;border-bottom:1px solid rgba(10,10,10,.10)">
+        <div style="position:absolute;left:0;top:2px;font-family:var(--serif);font-size:25px;color:var(--blood)">Ⅲ</div>
+        <div style="position:absolute;left:50px;top:-2px;font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:.08em">误导</div>
+        <div style="position:absolute;left:52px;top:38px;font-size:10px;letter-spacing:.22em;color:var(--ash)">THE MISDIRECTION</div>
+        <div style="position:absolute;left:230px;top:16px;width:760px;font-size:13.5px;color:#454340;font-weight:300">一个错误的血型放走了真凶；舆论压力催出了一份假口供</div>
+        <div style="position:absolute;right:0;top:18px;font-size:10px;letter-spacing:.2em;color:#9A968C">06 — 07</div>
+      </div>
+
+      <div style="position:relative;height:80px">
+        <div style="position:absolute;left:0;top:2px;font-family:var(--serif);font-size:25px;color:var(--blood)">Ⅳ</div>
+        <div style="position:absolute;left:50px;top:-2px;font-family:var(--serif);font-size:27px;color:var(--ink);letter-spacing:.08em">反哺</div>
+        <div style="position:absolute;left:52px;top:38px;font-size:10px;letter-spacing:.22em;color:var(--ash)">THE RETURN</div>
+        <div style="position:absolute;left:230px;top:16px;width:760px;font-size:13.5px;color:#454340;font-weight:300">一部电影把案子留在公共议程上，直到 2015 年法律被改写</div>
+        <div style="position:absolute;right:0;top:18px;font-size:10px;letter-spacing:.2em;color:#9A968C">08</div>
+      </div>
+    </div>
+
+    <div style="position:absolute;left:88px;top:560px;font-size:10px;letter-spacing:.22em;color:#9A968C">全案时间线</div>
+
+    <svg width="1104" height="70" viewBox="0 0 1104 70" style="position:absolute;left:88px;top:582px">
+      <line x1="0" y1="14" x2="1104" y2="14" stroke="#0A0A0A" stroke-opacity="0.24" stroke-width="1"/>
+      <line x1="0" y1="6" x2="0" y2="22" stroke="#0A0A0A" stroke-opacity="0.4" stroke-width="1"/>
+      <line x1="568" y1="6" x2="568" y2="22" stroke="#0A0A0A" stroke-opacity="0.4" stroke-width="1"/>
+      <line x1="970" y1="6" x2="970" y2="22" stroke="#0A0A0A" stroke-opacity="0.4" stroke-width="1"/>
+      <line x1="1103" y1="6" x2="1103" y2="22" stroke="#0A0A0A" stroke-opacity="0.4" stroke-width="1"/>
+      <circle cx="568" cy="14" r="3" fill="#0A0A0A" fill-opacity="0.45"/>
+      <circle cx="970" cy="14" r="3" fill="#0A0A0A" fill-opacity="0.45"/>
+      <circle cx="1103" cy="14" r="3" fill="#0A0A0A" fill-opacity="0.45"/>
+      <text x="0" y="42" font-size="12.5" fill="#3A3835" letter-spacing="1" font-family="PingFang SC, Microsoft YaHei, sans-serif">1986</text>
+      <text x="0" y="59" font-size="11" fill="#7A766E" font-family="PingFang SC, Microsoft YaHei, sans-serif">第一起案件</text>
+      <text x="568" y="42" font-size="12.5" fill="#3A3835" letter-spacing="1" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">2003</text>
+      <text x="568" y="59" font-size="11" fill="#7A766E" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">电影上映</text>
+      <text x="970" y="42" font-size="12.5" fill="#3A3835" letter-spacing="1" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">2015</text>
+      <text x="970" y="59" font-size="11" fill="#7A766E" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">修法</text>
+      <text x="1103" y="42" font-size="12.5" fill="#3A3835" letter-spacing="1" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, sans-serif">2019</text>
+      <text x="1103" y="59" font-size="11" fill="#7A766E" text-anchor="end" font-family="PingFang SC, Microsoft YaHei, sans-serif">真凶确认</text>
+    </svg>
+  </section>
+
+  <!-- ================= 03 案件 ================= -->
+  <section class="screen" data-page="3">
+    <div class="tag" style="left:88px;top:50px">Ⅰ 案件 / THE CASE</div>
+    <div class="doc" style="right:90px;top:52px;text-align:right">03 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:80px;font-size:40px">十起案件，九人死亡，零次定罪</h2>
+
+    <div class="p" style="left:88px;top:146px;width:900px;font-size:13.5px;line-height:1.95">1986 年 9 月 15 日，京畿道华城郡，一名女性的尸体在稻田边被发现。此后四年七个月，同一片区域又发生九起同类案件。十名受害者都是女性，年龄从 14 岁到 71 岁；九人死亡，一人幸存。</div>
+
+    <div style="position:absolute;left:700px;top:232px;width:246px;font-size:11px;color:#F0505A;letter-spacing:.06em;text-align:right">第 8 起：尹成汝被判无期</div>
+    <div style="position:absolute;left:986px;top:232px;width:220px;font-size:11px;color:#F0505A;letter-spacing:.06em">第 9 起：物证检出 B 型</div>
+
+    <svg id="tl" width="1104" height="66" viewBox="0 0 1104 66" style="position:absolute;left:88px;top:272px"></svg>
+    <div style="position:absolute;left:1069px;top:246px;width:1px;height:64px;background:rgba(216,18,31,.4)"></div>
+
+    <div style="position:absolute;left:88px;top:344px;font-size:10.5px;letter-spacing:.06em;color:#8E8B84">1986.9.15</div>
+    <div style="position:absolute;left:452px;top:344px;font-size:10.5px;letter-spacing:.06em;color:#8A867C">十格＝十起案件，按发生顺序排列</div>
+    
+    <div style="position:absolute;left:1064px;top:344px;font-size:10.5px;letter-spacing:.06em;color:#8E8B84">1991.4.3</div>
+
+    <div style="position:absolute;left:88px;top:396px;width:1104px;display:flex;gap:130px">
+      <div style="width:240px">
+        <div class="num" style="font-size:82px;color:#F4F1EC;height:92px;display:flex;align-items:flex-end">205</div>
+        <div style="font-size:11px;letter-spacing:.14em;color:#8E8B84;margin-top:10px;line-height:1.7">万人次警力累计投入<br>韩国犯罪史上最多</div>
+      </div>
+      <div style="width:330px">
+        <div class="num" style="font-size:60px;color:#F4F1EC;height:92px;display:flex;align-items:flex-end">21,280</div>
+        <div style="font-size:11px;letter-spacing:.14em;color:#8E8B84;margin-top:10px;line-height:1.7">名调查对象；比对指纹 40,116 份</div>
+      </div>
+      <div style="width:240px">
+        <div class="num" style="font-size:86px;color:#F4F1EC;height:92px;display:flex;align-items:flex-end">0</div>
+        <div style="font-size:11px;letter-spacing:.14em;color:#8E8B84;margin-top:10px;line-height:1.7"><span style="color:var(--blood)">次定罪</span><br>四年七个月，没有一个人</div>
+      </div>
+    </div>
+
+    <div style="position:absolute;left:88px;top:566px;width:960px;font-family:var(--serif);font-size:18px;line-height:1.75;color:#F4F1EC;letter-spacing:.02em">这不是一桩没人查的案子。这是一桩查了三十三年、投入警力创下纪录、却始终没有定罪的案子。</div>
+    <div style="position:absolute;left:88px;top:652px;font-size:10px;letter-spacing:.18em;color:#7E7C76">这四处断点，后面两页展开：错误的血型 · 三次放走 · 一个替身 · 时效先到</div>
+  </section>
+
+  <!-- ================= 04 恐慌：两个剪影 ================= -->
+  <section class="screen" data-page="4">
+    <div class="split-red"></div>
+
+    <svg width="640" height="720" style="position:absolute;left:0;top:0">
+      <g id="rain4"></g>
+    </svg>
+
+    <!-- 两个侧面剪影：左为受害者，右为加害者，隔着中线相对 -->
+    <svg width="1280" height="720" style="position:absolute;left:0;top:0;pointer-events:none">
+      <g fill="#E4151F" transform="translate(200,150) scale(0.92)">
+        <path d="M 300 202
+          C 338 202 362 224 366 250
+          C 367 258 366 266 369 272
+          C 365 276 363 280 364 284
+          C 370 290 377 297 379 303
+          C 376 308 369 309 365 311
+          C 370 315 371 318 369 321
+          C 365 322 364 325 366 327
+          C 370 329 370 332 368 335
+          C 363 337 362 341 364 344
+          C 369 348 370 353 366 358
+          C 357 366 348 370 344 378
+          L 344 400 Q 352 416 372 426
+          L 420 450 L 452 502 L 500 720
+          L 120 720 L 168 562 L 196 492
+          Q 216 468 240 458
+          C 246 430 248 400 248 380
+          C 250 330 252 290 254 250
+          C 256 220 272 202 300 202 Z"/>
+      </g>
+
+      <g fill="#0A0A0A" transform="translate(1116,121) scale(-0.92,0.92)">
+        <path d="M 296 250
+          C 328 250 356 268 362 292
+          C 363 300 362 306 365 310
+          C 361 314 359 318 360 322
+          C 366 328 373 335 375 341
+          C 372 346 365 347 361 349
+          C 366 353 367 356 365 359
+          C 361 360 360 363 362 365
+          C 366 367 366 370 364 373
+          C 359 375 358 379 360 382
+          C 365 386 366 391 362 396
+          C 353 404 344 408 340 416
+          L 340 436 Q 348 452 368 462
+          L 416 486 L 448 538 L 496 720
+          L 124 720 L 172 598 L 200 524
+          Q 218 502 240 490
+          C 244 460 250 420 254 380
+          C 257 340 254 300 256 282
+          C 258 264 274 250 296 250 Z"/>
+        <path d="M 244 286 Q 306 272 372 280 L 384 296
+          Q 372 300 352 300 Q 300 302 246 296 Z"/>
+        <path d="M 258 288 L 262 246 Q 264 238 274 237 L 330 234
+          Q 340 235 340 243 L 344 286 Z"/>
+      </g>
+    </svg>
+
+    <div class="split-line" style="z-index:3"></div>
+
+    <div class="tag" style="left:88px;top:56px;z-index:5">Ⅱ 恐慌 / THE PANIC</div>
+    <div class="doc" style="right:90px;top:58px;text-align:right;z-index:5;color:rgba(244,241,236,.45)">04 / 09</div>
+
+    <h2 style="position:absolute;left:86px;top:88px;width:560px;font-family:var(--serif);font-weight:600;font-size:40px;line-height:1.3;letter-spacing:.02em;color:#F4F1EC;z-index:5">媒体总结出一条规律：<br>雨天，红衣</h2>
+
+    <div style="position:absolute;left:88px;top:196px;width:500px;font-size:12.5px;line-height:1.95;color:#B8B3A8;font-weight:300;z-index:5">五年里，报纸和电视反复提到两个细节：案子多发生在雨夜，受害者常穿红色衣服。这两个细节被写成一条规律，也成了警方排查的依据。</div>
+
+    <div class="num" style="position:absolute;left:86px;top:392px;font-size:46px;color:#F4F1EC;z-index:5">2 / 10</div>
+    <div style="position:absolute;left:90px;top:446px;width:190px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:#8E8B84;z-index:5">十起案件里，只有两起<br>发生在雨天</div>
+
+    <div class="num" style="position:absolute;left:86px;top:494px;font-size:46px;color:#F4F1EC;z-index:5">1 / 10</div>
+    <div style="position:absolute;left:90px;top:548px;width:190px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:#8E8B84;z-index:5">十起案件里，只有一名<br>受害者穿了红衣</div>
+
+    <div style="position:absolute;left:88px;top:596px;width:206px;font-family:var(--serif);font-size:16px;line-height:1.9;color:#F4F1EC;letter-spacing:.01em;z-index:5">十起里有八起，既不在雨天，也没人穿红衣。所谓「规律」，是两次巧合。</div>
+
+    <div style="position:absolute;left:700px;top:96px;width:490px;text-align:right;font-family:var(--serif);font-size:17px;line-height:1.85;color:#F4F1EC;letter-spacing:.01em;z-index:5">被反复描述的那个人，是受害者。<br>凶手，一次也没有被描述过。</div>
+
+  </section>
+
+  <!-- ================= 05 城市 ================= -->
+  <section class="screen on-paper" data-page="5">
+    <div class="tag" style="left:88px;top:52px">Ⅱ 恐慌 / 续</div>
+    <div class="doc" style="right:90px;top:54px;text-align:right">05 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:82px;font-size:40px">一座城市，学会了一种害怕</h2>
+    <div class="p" style="left:88px;top:146px;width:1000px;font-size:13.5px;line-height:1.9">下面四件事，都发生在 1987 到 1991 年之间。没有一条能证明与凶手有关——但它们改变了人们的日常。</div>
+
+    <!-- ① 红衣 -->
+    <svg width="120" height="110" viewBox="0 0 120 110" style="position:absolute;left:88px;top:236px">
+      <path d="M 66 6 C 66 -2 54 -2 54 6 C 54 12 60 14 60 20" fill="none" stroke="#0A0A0A" stroke-width="2"/>
+      <path d="M60 20 L 96 44 L 24 44 Z" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linejoin="miter"/>
+      <path d="M30 44 L 24 100 L 96 100 L 90 44 Z" fill="#D8121F"/>
+      <path d="M48 44 L 60 58 L 72 44" fill="none" stroke="#0A0A0A" stroke-width="2"/>
+    </svg>
+    <div style="position:absolute;left:88px;top:358px;font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.03em">红衣服，卖不出去</div>
+    <div style="position:absolute;left:88px;top:394px;width:230px;font-size:11.5px;line-height:1.85;color:#55524C">服装店的红色外套积压在仓库里，没人买。有人干脆不再进红色。</div>
+
+    <!-- ② 剪刀 -->
+    <svg width="120" height="110" viewBox="0 0 120 110" style="position:absolute;left:356px;top:236px">
+      <path d="M40 12 L 74 70" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+      <path d="M80 12 L 46 70" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+      <circle cx="34" cy="82" r="11" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+      <circle cx="86" cy="82" r="11" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+      <circle cx="60" cy="41" r="2.4" fill="#D8121F"/>
+    </svg>
+    <div style="position:absolute;left:356px;top:358px;font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.03em">长头发，剪掉了</div>
+    <div style="position:absolute;left:356px;top:394px;width:230px;font-size:11.5px;line-height:1.85;color:#55524C">年轻女性把长发剪短，为了不在夜里被认成「那个样子」。</div>
+
+    <!-- ③ 路灯 -->
+    <svg width="120" height="110" viewBox="0 0 120 110" style="position:absolute;left:624px;top:236px">
+      <line x1="4" y1="94" x2="116" y2="94" stroke="#0A0A0A" stroke-opacity="0.22" stroke-width="1"/>
+      <path d="M52 94 L 52 22 Q 52 10 66 10 L 74 10" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+      <path d="M74 8 L 88 8 L 101 28 L 61 28 Z" fill="#0A0A0A"/>
+      <line x1="70" y1="31" x2="65" y2="43" stroke="#D8121F" stroke-opacity="0.5" stroke-width="1.5"/>
+      <line x1="81" y1="31" x2="81" y2="45" stroke="#D8121F" stroke-opacity="0.5" stroke-width="1.5"/>
+      <line x1="92" y1="31" x2="97" y2="43" stroke="#D8121F" stroke-opacity="0.5" stroke-width="1.5"/>
+    </svg>
+    <div style="position:absolute;left:624px;top:358px;font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.03em">天黑以后，街上没有人</div>
+    <div style="position:absolute;left:624px;top:394px;width:230px;font-size:11.5px;line-height:1.85;color:#55524C">入夜之后，独行的女性几乎绝迹。路灯亮着，路是空的。</div>
+
+    <!-- ④ 持棍的人 -->
+    <svg width="120" height="110" viewBox="0 0 120 110" style="position:absolute;left:892px;top:236px">
+      <circle cx="46" cy="20" r="9" fill="#0A0A0A"/>
+      <path d="M46 30 L 46 62" stroke="#0A0A0A" stroke-width="5"/>
+      <path d="M46 38 L 32 52" stroke="#0A0A0A" stroke-width="4"/>
+      <path d="M46 38 L 62 46" stroke="#0A0A0A" stroke-width="4"/>
+      <path d="M46 62 L 36 94" stroke="#0A0A0A" stroke-width="4"/>
+      <path d="M46 62 L 58 94" stroke="#0A0A0A" stroke-width="4"/>
+      <path d="M62 46 L 86 16" stroke="#0A0A0A" stroke-width="2.5"/>
+      <line x1="4" y1="96" x2="116" y2="96" stroke="#0A0A0A" stroke-opacity="0.14" stroke-width="1"/>
+    </svg>
+    <div style="position:absolute;left:892px;top:358px;font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.03em">男人拿着棍子守夜</div>
+    <div style="position:absolute;left:892px;top:394px;width:230px;font-size:11.5px;line-height:1.85;color:#55524C">村里的男人轮流在路口守夜，手里拿着木棍和手电。</div>
+
+    <div class="rule" style="left:88px;top:500px;width:1024px"></div>
+
+    <div style="position:absolute;left:88px;top:520px;width:1040px;font-size:12.5px;line-height:1.9;color:#55524C">这四件事都没能证明与凶手有关。但它们合起来构成了一个说法：只要不穿红衣、不留长发、天黑不出门，就不会有事。这个说法被反复讲述，最后成了一个都市传说。</div>
+    <div style="position:absolute;left:88px;top:600px;width:1040px;font-family:var(--serif);font-size:22px;line-height:1.7;color:var(--ink);letter-spacing:.02em">恐惧不需要证据。它只需要被重复。</div>
+
+    <div style="position:absolute;left:88px;top:672px;font-size:10px;letter-spacing:.2em;color:#8A867C">理论：道德恐慌 / MORAL PANIC</div>
+  </section>
+
+  <!-- ================= 06 血型 ================= -->
+  <section class="screen" data-page="6">
+    <div class="tag" style="left:88px;top:50px">Ⅲ 误导 / THE MISDIRECTION</div>
+    <div class="doc" style="right:90px;top:52px;text-align:right">06 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:78px;font-size:36px">一个错误的血型，让真凶三次走出审讯室</h2>
+
+    <div class="num" style="position:absolute;left:84px;top:136px;font-size:76px;color:var(--blood)">B</div>
+    <div class="p" style="left:186px;top:142px;width:620px;font-size:12.5px;line-height:1.9">1990 年 11 月，第 9 起案件的物证上检出体液，鉴定为 B 型。警方据此公布嫌疑人特征：B 型血、二十多岁、身高 165 到 170 厘米、体型偏胖、不戴眼镜。</div>
+    <div class="p" style="left:186px;top:214px;width:620px;font-size:12.5px;line-height:1.9;color:#8E8B84">这些特征被印成通缉传单贴满华城，也成了此后每一次排查的第一道筛子。</div>
+
+    <div class="rule" style="left:88px;top:290px;width:740px"></div>
+
+    <div class="num" style="position:absolute;left:84px;top:308px;font-size:76px;color:#F4F1EC">O</div>
+    <div class="p" style="left:186px;top:314px;width:620px;font-size:12.5px;line-height:1.9">李春在是 O 型。他三次被列为嫌疑人，三次被放走：1987 年 7 月，证据不足；1988 年 11 月，血型不符；1991 年，鞋码与现场足迹不符。</div>
+    <div class="p" style="left:186px;top:386px;width:620px;font-size:12.5px;line-height:1.9;color:#8E8B84">三次进去，三次出来。直到二十八年后的 DNA 比对，他才重新出现在警方的名单上。</div>
+
+    <div style="position:absolute;left:88px;top:470px;width:740px;font-family:var(--serif);font-size:18px;line-height:1.75;color:#F4F1EC">一份错误的鉴定，加上一张被反复刊载的画像，变成了整个侦查的方向。<br>方向错了，投入越多，离真相越远。</div>
+
+    <div style="position:absolute;left:88px;top:580px;width:740px;font-size:11.5px;line-height:1.9;color:#9A968C">这也是媒体在这起案件里的角色：它没有判谁有罪，但它把警方公布的特征，变成了全城人共用的长相。</div>
+
+    <div style="position:absolute;left:88px;top:660px;font-size:10px;letter-spacing:.2em;color:#8A867C">理论：框架理论 / FRAMING</div>
+
+    <!-- 通缉传单 -->
+    <svg width="300" height="420" viewBox="0 0 300 420" style="position:absolute;left:900px;top:126px;transform:rotate(-1.4deg)">
+      <rect x="0" y="0" width="300" height="420" fill="#F4F1EC"/>
+      <rect x="0" y="0" width="300" height="46" fill="#0A0A0A"/>
+      <text x="24" y="32" font-family="var(--serif)" font-size="22" fill="#F4F1EC" letter-spacing="7">通　缉</text>
+      <text x="276" y="29" font-family="var(--sans)" font-size="8" fill="#8E8B84" letter-spacing="2" text-anchor="end">WANTED</text>
+      <rect x="24" y="76" width="252" height="182" fill="none" stroke="#0A0A0A" stroke-width="1.5"/>
+      <ellipse cx="150" cy="138" rx="30" ry="34" fill="#0A0A0A"/>
+      <rect x="140" y="166" width="20" height="24" fill="#0A0A0A"/>
+      <path d="M138 188 C 126 196 112 210 106 232 L 106 240 L 194 240 L 194 232 C 188 210 174 196 162 188 Z" fill="#0A0A0A"/>
+      <line x1="24" y1="284" x2="276" y2="284" stroke="#0A0A0A" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="24" y="304" font-size="10" fill="#3A3835" letter-spacing="1">B 型血　20 余岁　165–170cm</text>
+      <text x="24" y="322" font-size="10" fill="#3A3835" letter-spacing="1">体型偏胖　不戴眼镜</text>
+      <line x1="24" y1="336" x2="240" y2="336" stroke="#0A0A0A" stroke-opacity="0.14" stroke-width="1"/>
+      <line x1="24" y1="356" x2="266" y2="356" stroke="#0A0A0A" stroke-opacity="0.14" stroke-width="1"/>
+      <rect x="206" y="368" width="62" height="38" fill="#D8121F"/>
+      <text x="237" y="385" font-family="var(--serif)" font-size="11" fill="#F4F1EC" text-anchor="middle">华城</text>
+      <text x="237" y="399" font-family="var(--serif)" font-size="11" fill="#F4F1EC" text-anchor="middle">警察署</text>
+    </svg>
+    <div style="position:absolute;left:900px;top:560px;width:300px;font-size:10px;line-height:1.75;color:#8E8B84">当年贴在华城的嫌疑人通缉传单（据公开资料示意重绘）。传单上的人，B 型血。</div>
+  </section>
+
+  <!-- ================= 07 冤案 ================= -->
+  <section class="screen on-paper" data-page="7">
+    <div class="tag" style="left:88px;top:54px">Ⅲ 误导 / 续</div>
+    <div class="doc" style="right:90px;top:56px;text-align:right">07 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:86px;font-size:38px">第 8 起案件，一个人认了罪</h2>
+
+    <div style="position:absolute;left:88px;top:152px;width:600px;display:flex;flex-direction:column;gap:19px">
+      <div style="font-size:13px;line-height:1.95;color:#3F3D39;font-weight:300">1989 年，第 8 起案件发生。这时距离第一起已经过去三年，警方承受的舆论压力到了顶点——报纸每天都在问同一个问题：为什么还抓不到。</div>
+      <div style="font-size:13px;line-height:1.95;color:#3F3D39;font-weight:300">尹成汝，二十二岁，患小儿麻痹，走路跛行。他在案发一带被带走，经过讯问后承认作案，被判处无期徒刑。</div>
+      <div style="font-size:13px;line-height:1.95;color:#3F3D39;font-weight:300">他在狱中待了二十年，一直说自己没做过。2009 年假释出狱。</div>
+      <div style="font-size:13px;line-height:1.95;color:#3F3D39;font-weight:300">2020 年，警方重新侦查后认定：第 8 起是模仿犯罪，与其余案件并非同一人所为。真凶的作案记录里，没有这一起。</div>
+    </div>
+
+    <div class="rule" style="left:88px;top:456px;width:600px"></div>
+    <div style="position:absolute;left:88px;top:482px;width:620px;font-family:var(--serif);font-size:17px;line-height:1.8;color:var(--ink)">一个血型放走了真凶，一份口供关进了替身。<br>前者因为证据被误读，后者因为舆论需要一个结果。</div>
+
+    <div style="position:absolute;left:88px;top:590px;width:620px;font-size:11.5px;line-height:1.9;color:#55524C">媒介审判不一定发生在版面上。它发生在空气里：当一个社会要求「必须有人负责」，逼供就变得容易被接受。</div>
+
+    <div style="position:absolute;left:88px;top:660px;font-size:10px;letter-spacing:.2em;color:#8A867C">理论：媒介审判 / TRIAL BY MEDIA</div>
+
+    <div style="position:absolute;left:760px;top:150px;width:424px;height:340px;background:#E7E3DA"></div>
+    <div class="num" style="position:absolute;left:798px;top:164px;font-size:170px;color:#0A0A0A">20</div>
+    <div style="position:absolute;left:1004px;top:278px;font-family:var(--serif);font-size:44px;color:#0A0A0A">年</div>
+    <div style="position:absolute;left:1006px;top:346px;font-size:12px;letter-spacing:.14em;color:#6E6A60">在狱中</div>
+    <div style="position:absolute;left:798px;top:406px;width:354px;height:1px;background:rgba(10,10,10,.18)"></div>
+    <div style="position:absolute;left:798px;top:428px;width:354px;font-size:12px;line-height:1.7;color:#4E4B45">笔录上只有三个字：我做的。</div>
+    <div style="position:absolute;left:760px;top:512px;width:424px;font-size:10px;line-height:1.8;color:#7C786E">尹成汝，1989 年被捕，判无期，2009 年假释。2020 年警方认定第 8 起为模仿犯罪。他本人始终否认作案。</div>
+  </section>
+
+  <!-- ================= 08 银幕 ================= -->
+  <section class="screen" data-page="8">
+    <div class="tag" style="left:88px;top:46px">Ⅳ 反哺 / THE RETURN</div>
+    <div class="doc" style="right:90px;top:48px;text-align:right">08 / 09</div>
+
+    <h2 class="h2" style="left:86px;top:74px;font-size:36px">一部电影，改了一条法律</h2>
+
+    <svg width="1104" height="322" viewBox="0 0 1104 322" style="position:absolute;left:88px;top:168px">
+      <defs>
+        <clipPath id="scr"><rect x="0" y="0" width="1104" height="322"/></clipPath>
+      </defs>
+
+      <!-- 地平线 -->
+      <line x1="0" y1="192" x2="1104" y2="192" stroke="#0A0A0A" stroke-opacity="0.42" stroke-width="1"/>
+
+      <!-- 地平线下的田野：两条极淡横线，示意 "回到第一起案件的稻田" -->
+      <line x1="0" y1="214" x2="1104" y2="214" stroke="#0A0A0A" stroke-opacity="0.055" stroke-width="1"/>
+      <line x1="0" y1="236" x2="1104" y2="236" stroke="#0A0A0A" stroke-opacity="0.035" stroke-width="1"/>
+
+      <!-- 地平线上的小人：站在稻田里，背对观众 -->
+      <g fill="#0A0A0A">
+        <circle cx="663" cy="148" r="12"/>
+        <path d="M651 163 Q 663 158 675 163 L 679 174 L 682 196 L 644 196 L 647 174 Z"/>
+      </g>
+
+      <!-- 前排观众：只有头肩，被银幕下缘裁掉 -->
+      <g fill="#0A0A0A" clip-path="url(#scr)">
+        <circle cx="56"   cy="296" r="32"/><ellipse cx="56"   cy="326" rx="66" ry="18"/>
+        <circle cx="268"  cy="286" r="27"/><ellipse cx="268"  cy="315" rx="56" ry="15"/>
+        <circle cx="884"  cy="292" r="28"/><ellipse cx="884"  cy="321" rx="58" ry="16"/>
+        <circle cx="1058" cy="300" r="31"/><ellipse cx="1058" cy="330" rx="64" ry="17"/>
+      </g>
+    </svg>
+
+    <div class="p" style="left:88px;top:500px;width:558px;font-size:12px;line-height:1.9">2003 年，《杀人回忆》上映，观影人次 525 万——当时韩国人口约 4800 万，相当于每九个人里有一个走进影院。</div>
+    <div class="p" style="left:88px;top:570px;width:558px;font-size:12px;line-height:1.9">电影没有给出凶手。片尾，宋康昊饰演的警察回到第一起案件的稻田，蹲下，直视镜头，十几秒没有一句台词。</div>
+    <div class="p" style="left:88px;top:640px;width:558px;font-size:12px;line-height:1.9;color:#8E8B84">那不是悬疑片的结尾，而是一次指控：坐在银幕前看完它的人，也是这件事的一部分。</div>
+
+    <div style="position:absolute;left:712px;top:498px;width:444px">
+      <div style="font-family:var(--serif);font-size:30px;color:#F4F1EC;line-height:1">12 年</div>
+      <div style="font-size:10px;letter-spacing:.14em;color:#8E8B84;margin-top:5px">从电影上映，到法律被改写</div>
+      <div style="font-family:var(--serif);font-size:19px;color:#F4F1EC;margin-top:16px;line-height:1.3">2015.7　修法</div>
+      <div style="font-size:10.5px;line-height:1.75;color:#B8B3A8;margin-top:5px">国会修改《刑事诉讼法》，杀人罪不再设追诉时效上限。</div>
+      <div style="font-size:11px;line-height:1.75;color:#F0505A;margin-top:10px">但修法不溯及既往。最后一起案件在 1991 年 4 月，时效已于 2006 年 4 月走完——晚了九年，救不了这十个人。</div>
+      <div style="font-size:10px;letter-spacing:.18em;color:#8A867C;margin-top:14px">理论：媒介议程 → 公共议程 → 政策议程</div>
+    </div>
+  </section>
+
+  <!-- ================= 09 结尾 ================= -->
+  <section class="screen" data-page="9">
+    <svg width="1280" height="720" style="position:absolute;left:0;top:0">
+      <line x1="0" y1="628" x2="1280" y2="628" stroke="#F4F1EC" stroke-opacity="0.09" stroke-width="1"/>
+      <g id="rice9"></g>
+    </svg>
+
+    <div class="tag" style="left:88px;top:56px">结案 / THE VERDICT</div>
+    <div class="doc" style="right:90px;top:58px;text-align:right">09 / 09</div>
+
+    <div style="position:absolute;left:86px;top:112px;font-family:var(--serif);font-size:48px;line-height:1.4;color:#F4F1EC;letter-spacing:.02em;font-weight:600">媒体照亮了这个案子，<br>也遮蔽了它</div>
+
+    <div class="p" style="left:88px;top:268px;width:560px;font-size:13px;line-height:1.9;color:#B5B0A5">它让十起案件被看见，也让一个没做过的人被指认；它让全城防着一个穿红衣的女人，却没有写出凶手的样子。</div>
+
+    <div class="num" style="position:absolute;left:86px;top:348px;font-size:40px;color:#F4F1EC">20 年</div>
+    <div style="position:absolute;left:90px;top:400px;width:190px;font-size:10.5px;line-height:1.7;letter-spacing:.04em;color:#8E8B84">他没做过<br>却坐了这么久</div>
+
+    <div class="num" style="position:absolute;left:300px;top:348px;font-size:40px;color:#F4F1EC">13 年</div>
+    <div style="position:absolute;left:304px;top:400px;width:190px;font-size:10.5px;line-height:1.7;letter-spacing:.04em;color:#8E8B84">时效过期之后<br>才确认凶手是谁</div>
+
+    <div class="num" style="position:absolute;left:514px;top:348px;font-size:40px;color:#F4F1EC">9 年</div>
+    <div style="position:absolute;left:518px;top:400px;width:190px;font-size:10.5px;line-height:1.7;letter-spacing:.04em;color:#8E8B84">修法来得太晚<br>一个人也救不回</div>
+
+    <div class="p" style="left:88px;top:470px;width:700px;font-size:13.5px;line-height:2">凶手作案用了四年七个月；恐慌传遍华城，只用了一个雨季。</div>
+    <div class="p" style="left:88px;top:504px;width:700px;font-size:13.5px;line-height:2">真相大白不等于正义实现：抓到人的那一年，追诉时效已经过期十三年。</div>
+    <div class="p" style="left:88px;top:538px;width:720px;font-size:13.5px;line-height:2;color:#F4F1EC">媒介素养不是「不信谣」，是知道「重复」本身就在制造事实。</div>
+
+    <div style="position:absolute;left:88px;top:648px;width:860px;font-size:9.5px;line-height:1.7;letter-spacing:.04em;color:#7E7C76">资料：京畿道南部警察厅 2019.9.19 记者会通报 · 中国新闻网 2019.9.20 · 奉俊昊《杀人回忆》2003</div>
+    <div style="position:absolute;left:88px;top:682px;font-size:9.5px;letter-spacing:.16em;color:#7E7C76">新闻传播学 · 姓名 · 2026.11</div>
+  </section>
+
+  <div id="dot"></div>
+  <div id="frame"></div>
+  <div id="grain"></div>
+
+</div>
+</div>
+
+<div id="nav">
+  <span id="navNum">01 / 09</span>
+  <button id="prev" aria-label="上一页">←</button>
+  <button id="next" aria-label="下一页">→</button>
+</div>
+<div id="bars"></div>
+
+<script>
+(function(){
+  var NS = 'http://www.w3.org/2000/svg';
+  var TOTAL = 9;
+  var cur = 1;
+  var stage = document.getElementById('stage');
+  var white = document.getElementById('white');
+  var dot   = document.getElementById('dot');
+  var frame = document.getElementById('frame');
+  var navNum = document.getElementById('navNum');
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+
+  /* ---------- 每页红点坐标与尺寸 ---------- */
+  var DOT = {
+    1: {x:1150, y:150, s:16},
+    2: {x:88,   y:596, s:15},
+    3: {x:947,  y:312, s:15},
+    4: null,
+    5: {x:702,  y:258, s:13},
+    6: null,
+    7: null,
+    8: {x:751,  y:316, s:16},
+    9: {x:382,  y:204, s:16}
+  };
+
+  /* ---------- 白块：白底页铺满 / 第 8 页收成银幕 ---------- */
+  var WHITE = {
+    2: {l:0,  t:0,   w:1280, h:720},
+    5: {l:0,  t:0,   w:1280, h:720},
+    7: {l:0,  t:0,   w:1280, h:720},
+    8: {l:88, t:168, w:1104, h:322}
+  };
+
+  /* ---------- 生成雨丝 ---------- */
+  function rain(gid, count, op, maxX){
+    var g = document.getElementById(gid);
+    if(!g) return;
+    maxX = maxX || 1420;
+    for(var i=0;i<count;i++){
+      var x = Math.random()*maxX - 60;
+      var y = Math.random()*760 - 110;
+      var len = 34 + Math.random()*76;
+      var l = document.createElementNS(NS,'line');
+      l.setAttribute('x1', x.toFixed(1));
+      l.setAttribute('y1', y.toFixed(1));
+      l.setAttribute('x2', (x - len*0.24).toFixed(1));
+      l.setAttribute('y2', (y + len).toFixed(1));
+      l.setAttribute('stroke', '#F4F1EC');
+      l.setAttribute('stroke-opacity', (op * (0.35 + Math.random()*0.65)).toFixed(3));
+      l.setAttribute('stroke-width', '1');
+      g.appendChild(l);
+    }
+  }
+
+  /* ---------- 生成稻穗：一根微弯的茎 + 一段下垂的穗 ---------- */
+  function rice(gid, baseY, color, op, from, to, count){
+    var g = document.getElementById(gid);
+    if(!g) return;
+    count = count || 30;
+    for(var i=0;i<count;i++){
+      var t = count > 1 ? i/(count-1) : 0;
+      var x = from + t*(to-from) + (Math.random()-0.5)*14;
+      var foot = baseY + (Math.random()-0.5)*12;
+      var h = 48 + Math.random()*56;
+      var top = foot - h;
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      var lean = dir * (5 + Math.random()*7);
+      var o = op * (0.6 + Math.random()*0.55);
+
+      // 茎：从根部微弯着长上去
+      var st = document.createElementNS(NS,'path');
+      st.setAttribute('d', 'M ' + x.toFixed(1) + ' ' + foot.toFixed(1) +
+        ' Q ' + (x + lean*0.3).toFixed(1) + ' ' + (foot - h*0.55).toFixed(1) +
+        ' ' + (x + lean).toFixed(1) + ' ' + top.toFixed(1));
+      st.setAttribute('fill', 'none');
+      st.setAttribute('stroke', color);
+      st.setAttribute('stroke-opacity', o.toFixed(3));
+      st.setAttribute('stroke-width', '1');
+      g.appendChild(st);
+
+      // 穗：从茎顶弯出一个下垂的弧，收在茎的一侧
+      var ex = x + lean;
+      var ear = document.createElementNS(NS,'path');
+      ear.setAttribute('d', 'M ' + ex.toFixed(1) + ' ' + (top + 1).toFixed(1) +
+        ' Q ' + (ex + dir*8).toFixed(1) + ' ' + (top + 1).toFixed(1) +
+        ' ' + (ex + dir*16).toFixed(1) + ' ' + (top + 14).toFixed(1));
+      ear.setAttribute('fill', 'none');
+      ear.setAttribute('stroke', color);
+      ear.setAttribute('stroke-opacity', o.toFixed(3));
+      ear.setAttribute('stroke-width', '1.6');
+      ear.setAttribute('stroke-linecap', 'round');
+      g.appendChild(ear);
+    }
+  }
+
+  /* ---------- 第 3 页：十格时间轴 ---------- */
+  function timeline(){
+    var g = document.getElementById('tl');
+    if(!g) return;
+    var axis = document.createElementNS(NS,'line');
+    axis.setAttribute('x1', 0); axis.setAttribute('y1', 40);
+    axis.setAttribute('x2', 1104); axis.setAttribute('y2', 40);
+    axis.setAttribute('stroke', '#F4F1EC');
+    axis.setAttribute('stroke-opacity', '0.34');
+    axis.setAttribute('stroke-width', '1');
+    g.appendChild(axis);
+
+    for(var i=0;i<10;i++){
+      var x = i*1104/9;
+      if(i === 7){
+        var c = document.createElementNS(NS,'circle');
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', 40);
+        c.setAttribute('r', 10);
+        c.setAttribute('fill', 'none');
+        c.setAttribute('stroke', '#D8121F');
+        c.setAttribute('stroke-width', '1.4');
+        g.appendChild(c);
+      } else if(i === 8){
+        var c2 = document.createElementNS(NS,'circle');
+        c2.setAttribute('cx', x.toFixed(1));
+        c2.setAttribute('cy', 40);
+        c2.setAttribute('r', 3.2);
+        c2.setAttribute('fill', '#D8121F');
+        g.appendChild(c2);
+      } else {
+        var l = document.createElementNS(NS,'line');
+        l.setAttribute('x1', x.toFixed(1)); l.setAttribute('y1', 28);
+        l.setAttribute('x2', x.toFixed(1)); l.setAttribute('y2', 52);
+        l.setAttribute('stroke', '#F4F1EC');
+        l.setAttribute('stroke-opacity', i === 0 ? '0.75' : '0.42');
+        l.setAttribute('stroke-width', '1');
+        g.appendChild(l);
+        var d = document.createElementNS(NS,'circle');
+        d.setAttribute('cx', x.toFixed(1));
+        d.setAttribute('cy', 40);
+        d.setAttribute('r', 3);
+        d.setAttribute('fill', '#F4F1EC');
+        d.setAttribute('fill-opacity', '0.55');
+        g.appendChild(d);
+      }
+    }
+
+    /* 第 8 起的引线 */
+    var lead = document.createElementNS(NS,'line');
+    lead.setAttribute('x1', 858.7); lead.setAttribute('y1', -30);
+    lead.setAttribute('x2', 858.7); lead.setAttribute('y2', 40);
+    lead.setAttribute('stroke', '#D8121F');
+    lead.setAttribute('stroke-opacity', '0.55');
+    lead.setAttribute('stroke-width', '1');
+    g.appendChild(lead);
+  }
+
+  /* ---------- 进度条 ---------- */
+  var bars = document.getElementById('bars');
+  for(var i=0;i<TOTAL;i++){
+    var b = document.createElement('i');
+    bars.appendChild(b);
+  }
+
+  /* ---------- 平滑转场：为跨页重复出现的构件建立对应关系 ---------- */
+  screens.forEach(function(s){
+    var docs = s.querySelectorAll('.doc');
+    for(var i=0;i<docs.length;i++){
+      if(/^\s*\d+\s*\/\s*\d+\s*$/.test(docs[i].textContent)){
+        docs[i].setAttribute('data-morph','pageno');
+        break;
+      }
+    }
+    var tg = s.querySelector('.tag');
+    if(tg) tg.setAttribute('data-morph','sectag');
+  });
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var morphT = null;
+
+  function relRect(el){
+    var r = el.getBoundingClientRect();
+    var sr = stage.getBoundingClientRect();
+    var k = sr.width / 1280 || 1;
+    return {x:(r.left-sr.left)/k, y:(r.top-sr.top)/k, w:r.width/k, h:r.height/k};
+  }
+
+  /* FLIP：旧页构件飞向新页位置，新页构件自旧位置淡入，形成“平滑”过渡 */
+  function morph(prev, next){
+    if(!prev || !next) return;
+    var ghosts = [];
+    var list = prev.querySelectorAll('[data-morph]');
+    for(var i=0;i<list.length;i++){
+      var pe = list[i];
+      var key = pe.getAttribute('data-morph');
+      var ne = next.querySelector('[data-morph="' + key + '"]');
+      if(!ne || !pe.textContent.trim()) continue;
+      var a = relRect(pe), b = relRect(ne);
+      if(a.w < 1 || b.w < 1) continue;
+
+      ne.style.visibility = 'hidden';
+
+      var out = pe.cloneNode(true);
+      out.classList.add('morph-ghost');
+      out.removeAttribute('id');
+      out.style.left = a.x + 'px';
+      out.style.top = a.y + 'px';
+      out.style.right = 'auto';
+      out.style.bottom = 'auto';
+      out.style.width = a.w + 'px';
+      out.style.height = a.h + 'px';
+      out.style.zIndex = '6';
+      out.style.transition = 'transform .92s cubic-bezier(.62,0,.2,1), opacity .5s ease .32s';
+
+      var inn = ne.cloneNode(true);
+      inn.classList.add('morph-ghost');
+      inn.removeAttribute('id');
+      inn.style.left = b.x + 'px';
+      inn.style.top = b.y + 'px';
+      inn.style.right = 'auto';
+      inn.style.bottom = 'auto';
+      inn.style.width = b.w + 'px';
+      inn.style.height = b.h + 'px';
+      inn.style.zIndex = '6';
+      inn.style.visibility = 'visible';
+      inn.style.opacity = '0';
+      inn.style.transform = 'translate(' + (a.x-b.x) + 'px,' + (a.y-b.y) + 'px) scale(' + (a.w/b.w) + ')';
+      inn.style.transition = 'transform .92s cubic-bezier(.62,0,.2,1), opacity .45s ease .3s';
+
+      stage.appendChild(out);
+      stage.appendChild(inn);
+      ghosts.push(out, inn);
+
+      (function(o, n2, a2, b2){
+        var dx = b2.x-a2.x, dy = b2.y-a2.y, sc = b2.w/a2.w;
+        requestAnimationFrame(function(){
+          o.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
+          o.style.opacity = '0';
+          n2.style.transform = 'translate(0,0) scale(1)';
+          n2.style.opacity = '1';
+        });
+      })(out, inn, a, b);
+
+      setTimeout(function(){ ne.style.visibility = ''; }, 1000);
+    }
+    if(ghosts.length){
+      setTimeout(function(){
+        ghosts.forEach(function(g){ if(g.parentNode) g.parentNode.removeChild(g); });
+      }, 1100);
+    }
+  }
+
+  /* ---------- 翻页 ---------- */
+  function goto(n, instant){
+    n = Math.max(1, Math.min(TOTAL, n));
+    var prev = document.querySelector('.screen.active');
+    var next = screens[n-1];
+    var first = !prev;
+    var dir = n >= cur ? 1 : -1;
+    var animate = !instant && !first && !reduceMotion && !!prev && prev !== next;
+
+    if(animate) morph(prev, next);
+    cur = n;
+
+    if(prev && prev !== next){
+      prev.style.setProperty('--dir', dir);
+      prev.classList.remove('active');
+      prev.classList.add('is-out');
+      (function(p){ setTimeout(function(){ p.classList.remove('is-out'); }, 1200); })(prev);
+    }
+
+    if(next && next !== prev){
+      next.style.setProperty('--dir', dir);
+      next.classList.remove('is-out','is-in','active');
+      if(animate){
+        next.classList.add('is-in');
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            next.classList.remove('is-in');
+            next.classList.add('active');
+          });
+        });
+      } else {
+        next.classList.add('active');
+      }
+    }
+
+    if(animate){
+      stage.classList.remove('is-morphing');
+      void stage.offsetWidth;
+      stage.classList.add('is-morphing');
+      clearTimeout(morphT);
+      morphT = setTimeout(function(){ stage.classList.remove('is-morphing'); }, 1150);
+    }
+
+    var d = DOT[n];
+    if(d){
+      dot.style.width = d.s + 'px';
+      dot.style.height = d.s + 'px';
+      dot.style.transform = 'translate(' + (d.x - d.s/2) + 'px,' + (d.y - d.s/2) + 'px)';
+      dot.style.opacity = '1';
+      if(animate){
+        dot.classList.remove('is-pulse');
+        void dot.offsetWidth;
+        dot.classList.add('is-pulse');
+      }
+    } else {
+      dot.style.opacity = '0';
+    }
+
+    var w = WHITE[n];
+    if(w){
+      white.style.opacity = '1';
+      white.style.left = w.l + 'px';
+      white.style.top = w.t + 'px';
+      white.style.width = w.w + 'px';
+      white.style.height = w.h + 'px';
+    } else {
+      white.style.opacity = '0';
+    }
+
+    frame.classList.toggle('on-paper', !!w);
+
+    navNum.textContent = (n<10?'0':'') + n + ' / 0' + TOTAL;
+    Array.prototype.forEach.call(bars.children, function(el, k){
+      el.classList.toggle('on', k === n-1);
+    });
+
+    try{
+      if(history.replaceState) history.replaceState(null, '', '#' + n);
+    }catch(err){}
+  }
+
+  /* ---------- 交互 ---------- */
+  document.getElementById('next').addEventListener('click', function(e){ e.stopPropagation(); goto(cur+1); });
+  document.getElementById('prev').addEventListener('click', function(e){ e.stopPropagation(); goto(cur-1); });
+
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown'){
+      e.preventDefault(); goto(cur+1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp'){
+      e.preventDefault(); goto(cur-1);
+    } else if(e.key === 'Home'){ goto(1); }
+    else if(e.key === 'End'){ goto(TOTAL); }
+  });
+
+  var stageEl = document.getElementById('stage');
+  stageEl.addEventListener('click', function(e){
+    var r = stageEl.getBoundingClientRect();
+    if(e.clientX - r.left > r.width * 0.62){ goto(cur+1); }
+    else if(e.clientX - r.left < r.width * 0.38){ goto(cur-1); }
+    else { goto(cur+1); }
+  });
+
+  var lock = 0;
+  window.addEventListener('wheel', function(e){
+    var now = Date.now();
+    if(now - lock < 980) return;
+    if(Math.abs(e.deltaY) < 18) return;
+    lock = now;
+    goto(cur + (e.deltaY > 0 ? 1 : -1));
+  }, {passive:true});
+
+  var tsx = 0, tsy = 0;
+  window.addEventListener('touchstart', function(e){
+    tsx = e.touches[0].clientX; tsy = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tsx;
+    var dy = e.changedTouches[0].clientY - tsy;
+    if(Math.abs(dy) > 46 && Math.abs(dy) > Math.abs(dx)) goto(cur + (dy < 0 ? 1 : -1));
+  }, {passive:true});
+
+  /* ---------- 自适应缩放 ---------- */
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+
+  /* ---------- 初始化 ---------- */
+  rain('rain1', 110, 0.11);
+  rain('rain4', 130, 0.13, 700);
+  rice('rice1', 612, '#F4F1EC', 0.2, 40, 1230, 34);
+  rice('rice9', 628, '#F4F1EC', 0.072, 760, 1278, 15);
+  timeline();
+  fit();
+
+  var start = parseInt((location.hash || '#1').slice(1), 10);
+  var qp = new URLSearchParams(location.search);
+  if(qp.get('p')){
+    start = parseInt(qp.get('p'), 10) || 1;
+    document.body.classList.add('static');
+  }
+  goto(isNaN(start) ? 1 : start, true);
+})();
+</script>
+<script>
+/* ---------- 片头：红黑插画 + 字符错位解析 ---------- */
+(function(){
+  var intro = document.getElementById('intro');
+  if(!intro) return;
+
+  var qp = new URLSearchParams(location.search);
+  var hash = parseInt((location.hash || '#1').slice(1), 10);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(qp.get('p') || reduce || (hash && hash !== 1)){
+    intro.parentNode.removeChild(intro);
+    return;
+  }
+
+  var title = document.getElementById('introTitle');
+  var text = title.getAttribute('data-text') || '';
+  var pool = '罪杀恐惧媒体华城报道凶手沉默真相虚构';
+  var chars = [];
+
+  for(var i = 0; i < text.length; i++){
+    var sp = document.createElement('span');
+    sp.className = 'ch';
+    sp.textContent = pool.charAt(Math.floor(Math.random() * pool.length));
+    title.appendChild(sp);
+    chars.push(sp);
+  }
+
+  var shuffle = null;
+  var finished = false;
+
+  /* ---------- 音效：Web Audio 合成打字机 ---------- */
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var ac = null;
+  try { if(AudioCtx) ac = new AudioCtx(); } catch(e){ ac = null; }
+  var noiseBuf = null;
+
+  function noise(){
+    if(noiseBuf) return noiseBuf;
+    var len = Math.floor(ac.sampleRate * 0.25);
+    noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    var data = noiseBuf.getChannelData(0);
+    for(var n = 0; n < len; n++) data[n] = Math.random() * 2 - 1;
+    return noiseBuf;
+  }
+
+  function live(){ return ac && ac.state === 'running'; }
+
+  function keyClick(vel){
+    if(!live()) return;
+    var t = ac.currentTime;
+    var src = ac.createBufferSource();
+    src.buffer = noise();
+    var bp = ac.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = 1.1;
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42 * (vel || 1), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination);
+    src.start(t); src.stop(t + 0.08);
+
+    var o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, t);
+    var og = ac.createGain();
+    og.gain.setValueAtTime(0.20 * (vel || 1), t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    o.connect(og); og.connect(ac.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+
+  function ding(delay){
+    if(!live()) return;
+    var t = ac.currentTime + (delay || 0);
+    [1760, 2637].forEach(function(f, i){
+      var o = ac.createOscillator();
+      o.type = 'triangle'; o.frequency.value = f;
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(i ? 0.045 : 0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + 0.6);
+    });
+  }
+
+  function slash(){
+    if(!live()) return;
+    var t = ac.currentTime;
+    var src = ac.createBufferSource();
+    src.buffer = noise();
+    var hp = ac.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.setValueAtTime(2600, t);
+    hp.frequency.exponentialRampToValueAtTime(6200, t + 0.18);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    src.connect(hp); hp.connect(g); g.connect(ac.destination);
+    src.start(t); src.stop(t + 0.28);
+  }
+
+  function thud(){
+    if(!live()) return;
+    var t = ac.currentTime;
+    var o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(96, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.26);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.26, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + 0.36);
+  }
+
+  /* 自动播放策略：首次进入常被挂起，任何交互后恢复，并补齐未响的按键声 */
+  var sounded = {};
+  function unlock(){
+    if(!ac) return;
+    if(ac.state === 'suspended') ac.resume().catch(function(){});
+    if(finished) return;
+    var el = Date.now() - startAt;
+    for(var k = 0; k < chars.length; k++){
+      if(sounded[k]) continue;
+      var at = 1050 + k * 62;
+      if(el < at){
+        (function(kk, wait){
+          setTimeout(function(){ if(!finished && !sounded[kk]) { sounded[kk] = 1; keyClick(0.85); } }, wait);
+        })(k, at - el);
+      }
+    }
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    window.addEventListener(ev, unlock, true);
+  });
+
+  var startAt = 0;
+
+  /* ---------- 标题切一刀 ---------- */
+  function cutTitle(){
+    var src = document.getElementById('introTitle');
+    if(!src) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'intro-cutwrap';
+    ['top', 'bottom'].forEach(function(cls){
+      var half = document.createElement('div');
+      half.className = 'half ' + cls;
+      var clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      half.appendChild(clone);
+      wrap.appendChild(half);
+    });
+    intro.appendChild(wrap);
+
+    src.style.transition = 'opacity .12s ease';
+    src.style.opacity = '0';
+
+    var line = document.createElement('div');
+    line.className = 'intro-cutline';
+    intro.appendChild(line);
+
+    var top = wrap.querySelector('.top');
+    var bot = wrap.querySelector('.bottom');
+
+    requestAnimationFrame(function(){
+      line.style.width = '1280px';
+      top.style.transition = 'transform .17s cubic-bezier(.3,0,.8,.2)';
+      bot.style.transition = 'transform .17s cubic-bezier(.3,0,.8,.2)';
+      top.style.transform = 'translateY(-10px)';
+      bot.style.transform = 'translateY(10px)';
+    });
+
+    setTimeout(function(){
+      top.style.transition = 'transform .55s cubic-bezier(.2,.8,.2,1)';
+      bot.style.transition = 'transform .55s cubic-bezier(.2,.8,.2,1)';
+      top.style.transform = 'none';
+      bot.style.transform = 'none';
+      line.style.opacity = '0';
+    }, 180);
+
+    setTimeout(function(){
+      wrap.style.transition = 'opacity .2s ease';
+      wrap.style.opacity = '0';
+      src.style.opacity = '1';
+      setTimeout(function(){
+        if(wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if(line.parentNode) line.parentNode.removeChild(line);
+        src.style.transition = '';
+      }, 240);
+    }, 900);
+  }
+
+  function finish(){
+    if(finished) return;
+    finished = true;
+    if(shuffle) clearInterval(shuffle);
+    intro.classList.add('is-gone');
+    window.removeEventListener('click', skip, true);
+    window.removeEventListener('keydown', skip, true);
+    window.removeEventListener('wheel', skip, true);
+    window.removeEventListener('touchstart', skip, true);
+    setTimeout(function(){
+      if(intro.parentNode) intro.parentNode.removeChild(intro);
+    }, 480);
+  }
+
+  function skip(e){
+    e.stopPropagation();
+    e.preventDefault();
+    finish();
+  }
+
+  window.addEventListener('click', skip, true);
+  window.addEventListener('keydown', skip, true);
+  window.addEventListener('wheel', skip, true);
+  window.addEventListener('touchstart', skip, true);
+
+  setTimeout(function(){
+    intro.classList.add('run');
+    var t0 = Date.now();
+    startAt = t0;
+
+    shuffle = setInterval(function(){
+      var el = Date.now() - t0;
+      for(var k = 0; k < chars.length; k++){
+        var at = 1050 + k * 62;
+        if(el < at){
+          chars[k].textContent = pool.charAt(Math.floor(Math.random() * pool.length));
+        } else if(!chars[k].dataset.done){
+          chars[k].dataset.done = '1';
+          chars[k].textContent = text.charAt(k);
+          chars[k].classList.add('on');
+          if(!sounded[k]){ sounded[k] = 1; keyClick(0.75 + Math.random() * 0.3); }
+        }
+      }
+      if(el > 1050 + chars.length * 62 + 160) clearInterval(shuffle);
+    }, 52);
+
+    setTimeout(function(){
+      var key = document.getElementById('iKey');
+      var glass = document.getElementById('iGlass');
+      if(key) key.classList.add('out');
+      if(glass) glass.classList.add('in');
+    }, 2120);
+
+    setTimeout(function(){ ding(0); }, 1470);
+
+    setTimeout(function(){
+      cutTitle();
+      slash();
+    }, 1600);
+
+    setTimeout(function(){ thud(); }, 3480);
+
+    setTimeout(finish, 4180);
+  }, 200);
+})();
+</script>
+</body>
+</html>
