@@ -54,6 +54,7 @@ jobs:
           cp index.html dist/
           cp -r assignment1 dist/
           cp -r blog/public dist/assignment2
+          cp -r assignment3 dist/
           cp -r assignment4 dist/
 
       - name: Upload artifact
