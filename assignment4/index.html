@@ -1108,7 +1108,11 @@ body.static .screen.active{opacity:1}
     });
 
     try{
-      if(history.replaceState) history.replaceState(null, '', '#' + n);
+      if(history.replaceState){
+        /* 停在第 1 页时不写 hash，保持地址干净；其余页写入 #页码 以便直链直达 */
+        var url = n === 1 ? (location.pathname + location.search) : ('#' + n);
+        history.replaceState(null, '', url);
+      }
     }catch(err){}
   }
 
